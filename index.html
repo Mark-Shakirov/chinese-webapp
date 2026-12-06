@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
   <title>🇨🇳 翰林 (Hànlín) — Китайский язык с нуля</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script async src="https://telegram.org/js/telegram-web-app.js" onload="if(window.initTelegramWebApp)window.initTelegramWebApp()"></script>
   <style>
     :root {
       --bg-color: #0b1120;
@@ -269,8 +269,21 @@
   </nav>
 
   <script>
-    const tg = window.Telegram?.WebApp;
-    if (tg) { tg.ready(); tg.expand(); }
+    let tg = window.Telegram?.WebApp || null;
+    function initTelegramWebApp() {
+      tg = window.Telegram?.WebApp || tg;
+      if (tg) {
+        try { tg.ready(); tg.expand(); } catch (e) {}
+        const urlLang = new URLSearchParams(window.location.search).get('lang');
+        const storedLang = localStorage.getItem('course_webapp_lang');
+        const tgLang = tg.initDataUnsafe?.user?.language_code;
+        if (!urlLang && !storedLang && tgLang && tgLang.toLowerCase().startsWith('en') && lang !== 'en') {
+          applyLanguage('en');
+        }
+      }
+    }
+    window.initTelegramWebApp = initTelegramWebApp;
+    if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
 
     let lang = "ru";
     let curQ = 0;
@@ -965,6 +978,7 @@
         initLang = 'en';
       }
       applyLanguage(initLang);
+      initTelegramWebApp();
     })();
   </script>
 </body>
