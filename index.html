@@ -54,6 +54,10 @@
     .hint-card { background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(15, 23, 42, 0.95)); border: 1px solid rgba(245, 158, 11, 0.35); border-left: 4px solid var(--accent-gold); border-radius: 10px; padding: 12px 14px; font-size: 0.88rem; line-height: 1.45; color: #fef3c7; margin-bottom: 12px; display: none; animation: fadeIn 0.2s ease-out; }
     .tone-btn { background: #1e293b; border: 1px solid #475569; color: #fff; padding: 12px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
     .tone-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .ear-opt-btn { background: #0f172a; border: 1.5px solid #475569; color: #f8fafc; padding: 11px 10px; border-radius: 10px; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: all 0.15s; }
+    .ear-opt-btn:active { transform: scale(0.97); }
+    .ear-opt-btn.correct { background: rgba(16,185,129,0.22); border-color: var(--success); color: #34d399; }
+    .ear-opt-btn.wrong { background: rgba(239,68,68,0.22); border-color: var(--accent); color: #f87171; }
     nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(14px); border-top: 1px solid var(--card-border); display: flex; justify-content: space-around; padding: 10px 0; z-index: 100; }
     .nav-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--text-muted); font-size: 0.72rem; font-weight: 600; cursor: pointer; border: none; background: none; }
     .nav-btn.active { color: var(--accent-gold); }
@@ -83,8 +87,8 @@
         <div class="tile-icon">🚀</div>
         <div class="tile-info">
           <span class="badge badge-red" id="b-quiz">Тест уровня</span>
-          <div class="tile-title" id="t-quiz-title">Пройти тест HSK 1–3</div>
-          <div class="tile-desc" id="t-quiz-desc">6 вопросов на тоны, грамматику и иероглифику</div>
+          <div class="tile-title" id="t-quiz-title">Пройти тест HSK 1–2</div>
+          <div class="tile-desc" id="t-quiz-desc">6 вопросов на тоны, грамматику и конструкции</div>
         </div>
       </div>
 
@@ -141,6 +145,27 @@
             <span id="t4-sub" style="font-size:0.8rem;color:var(--text-muted);">Резкий падающий 51</span>
           </div>
         </div>
+        <div id="half-tone-tip" style="margin-top:14px;background:#0f172a;border:1px solid #334155;border-left:3px solid var(--accent-gold);border-radius:10px;padding:12px;font-size:0.84rem;line-height:1.45;color:#e2e8f0;">
+          <b>⚡ Правило полутретьего тона (半三声 [21]):</b> в живой речи перед 1-м, 2-м, 4-м или лёгким тоном 3-й тон только опускается вниз [21] и <b>не</b> поднимается наверх (<i>hěn hǎo</i>, <i>lǎoshī</i>). А когда два 3-х тона стоят подряд, первый переходит во 2-й: <i>nǐ hǎo → [ní hǎo]</i>!
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+          <h3 id="ear-title" style="font-size:1.05rem;">🎯 Тренажёр на слух: угадай тон</h3>
+          <span class="badge badge-gold" style="margin:0;"><span id="ear-streak-lbl">Серия:</span> <span id="ear-streak">0</span></span>
+        </div>
+        <p id="ear-sub" style="color:var(--text-muted);font-size:0.86rem;line-height:1.4;margin-bottom:12px;">
+          Нажмите кнопку, прослушайте слог «ma» из студийного аудио и выберите правильный тон.
+        </p>
+        <button id="ear-play-btn" class="btn btn-gold" onclick="startEarRound()">🔊 Сыграть случайный тон</button>
+        <div class="tone-grid" id="ear-opts" style="margin-top:12px;">
+          <button class="ear-opt-btn" data-tone="1" onclick="guessEarTone(1)">1-й (ˉ) mā</button>
+          <button class="ear-opt-btn" data-tone="2" onclick="guessEarTone(2)">2-й (ˊ) má</button>
+          <button class="ear-opt-btn" data-tone="3" onclick="guessEarTone(3)">3-й (ˇ) mǎ</button>
+          <button class="ear-opt-btn" data-tone="4" onclick="guessEarTone(4)">4-й (ˋ) mà</button>
+        </div>
+        <div id="ear-feedback" style="margin-top:10px;font-size:0.86rem;color:var(--text-muted);min-height:20px;"></div>
       </div>
     </section>
 
@@ -167,10 +192,10 @@
               <span id="lbl-m-tones">🎵 Фонетика и 4 тона (HSK 1):</span><span id="m-tones" style="color:#10b981;font-weight:700;">100%</span>
             </div>
             <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.85rem;">
-              <span id="lbl-m-gram">🧩 Грамматика (HSK 2):</span><span id="m-gram" style="color:#f59e0b;font-weight:700;">50%</span>
+              <span id="lbl-m-gram">🧩 Счёт и порядок слов (HSK 1–2):</span><span id="m-gram" style="color:#f59e0b;font-weight:700;">50%</span>
             </div>
             <div style="display:flex;justify-content:space-between;font-size:0.85rem;">
-              <span id="lbl-m-hsk3">🐉 Иероглифы и структуры (HSK 3):</span><span id="m-hsk3" style="color:#94a3b8;font-weight:700;">0%</span>
+              <span id="lbl-m-hsk3">🐉 Союзы и сравнения (HSK 2):</span><span id="m-hsk3" style="color:#94a3b8;font-weight:700;">0%</span>
             </div>
           </div>
           <button id="res-btn-offer" class="btn btn-gold" onclick="switchTab('offer')" style="margin-top:14px;">🎯 Получить курс под мой уровень</button>
@@ -183,20 +208,31 @@
     <section id="tab-free" class="tab-content">
       <div class="card">
         <h2 id="fr-title" style="margin-bottom:6px;">🎁 Бесплатный вводный курс</h2>
-        <p id="fr-sub" style="color:var(--text-muted);font-size:0.88rem;margin-bottom:14px;">Освойте систему Pinyin, 10 базовых ключей и главные фразы.</p>
-        <div style="background:#0f172a;padding:12px;border-radius:10px;margin-bottom:10px;border:1px solid #334155;">
-          <div id="fr-l1-title" style="font-weight:700;font-size:0.95rem;">Урок 1: Система Pinyin и 4 тона</div>
-          <div id="fr-l1-desc" style="font-size:0.82rem;color:var(--text-muted);">Различие звуков b/p, d/t, g/k и тональные модуляции</div>
-        </div>
-        <div style="background:#0f172a;padding:12px;border-radius:10px;margin-bottom:10px;border:1px solid #334155;">
-          <div id="fr-l2-title" style="font-weight:700;font-size:0.95rem;">Урок 2: 10 главных ключей (Радикалов)</div>
-          <div id="fr-l2-desc" style="font-size:0.82rem;color:var(--text-muted);">人 (человек), 口 (рот), 日 (солнце), 月 (луна), 木 (дерево)</div>
-        </div>
-        <div style="background:#0f172a;padding:12px;border-radius:10px;margin-bottom:14px;border:1px solid #334155;">
-          <div id="fr-l3-title" style="font-weight:700;font-size:0.95rem;">Урок 3: Диалоги в ресторане и такси</div>
-          <div id="fr-l3-desc" style="font-size:0.82rem;color:var(--text-muted);">你好 (Nǐ hǎo), 这个多少钱? (Сколько стоит?), 买单 (Счет!)</div>
-        </div>
-        <a id="fr-btn-longread" class="btn btn-red" href="https://telegra.ph/Vvodnyj-kurs-kitajskogo-yazyka-s-nulya-01-01" target="_blank">📖 Читать полный вводный лонгрид</a>
+        <p id="fr-sub" style="color:var(--text-muted);font-size:0.88rem;margin-bottom:14px;">Нажмите на любой урок ниже, чтобы раскрыть теорию и примеры:</p>
+        <details open style="background:#0f172a;padding:12px;border-radius:10px;margin-bottom:10px;border:1px solid #334155;cursor:pointer;">
+          <summary id="fr-l1-title" style="font-weight:700;font-size:0.95rem;list-style:none;">Урок 1: Система Pinyin, 4 тона и ловушки чтения</summary>
+          <div id="fr-l1-desc" style="font-size:0.83rem;color:var(--text-muted);margin-top:8px;line-height:1.5;">
+            • <b>Придыхание (b/p, d/t, g/k):</b> на p, t, k ладонь перед губами ощущает сильный толчок воздуха.<br>
+            • <b>Скрытая ü:</b> после j, q, x, y точки не пишутся, но звук всегда огублённый (<i>qù</i>, <i>xué</i>).<br>
+            • <b>Полутретий тон [21]:</b> 3-й тон в начале слова только падает вниз без подъёма (<i>lǎoshī</i>).
+          </div>
+        </details>
+        <details style="background:#0f172a;padding:12px;border-radius:10px;margin-bottom:10px;border:1px solid #334155;cursor:pointer;">
+          <summary id="fr-l2-title" style="font-weight:700;font-size:0.95rem;list-style:none;">Урок 2: 10 главных ключей (радикалов)</summary>
+          <div id="fr-l2-desc" style="font-size:0.83rem;color:var(--text-muted);margin-top:8px;line-height:1.5;">
+            <b>亻</b> человек (你, 他) • <b>口</b> рот/еда (吃, 喝, 吗) • <b>女</b> женщина (好, 妈, 姐) • <b>日</b> солнце (是, 明) • <b>月</b> луна (月, 期) • <b>氵</b> вода (没, 汉) • <b>木</b> дерево (茶, 杯, 本) • <b>宀</b> крыша (家, 字) • <b>讠</b> речь (谢, 请, 说) • <b>辶</b> путь (这, 远, 过).
+          </div>
+        </details>
+        <details style="background:#0f172a;padding:12px;border-radius:10px;margin-bottom:14px;border:1px solid #334155;cursor:pointer;">
+          <summary id="fr-l3-title" style="font-weight:700;font-size:0.95rem;list-style:none;">Урок 3: Выживание в ресторане и такси</summary>
+          <div id="fr-l3-desc" style="font-size:0.83rem;color:var(--text-muted);margin-top:8px;line-height:1.5;">
+            • <b>你好! (Nǐ hǎo!)</b> — Привет! / <b>您好! (Nín hǎo!)</b> — Здравствуйте!<br>
+            • <b>我要一杯热茶。(Wǒ yào yì bēi rè chá.)</b> — Мне чашку горячего чая.<br>
+            • <b>这个多少钱? (Zhège duōshao qián?)</b> — Сколько это стоит?<br>
+            • <b>服务员，买单! (Fúwùyuán, mǎidān!)</b> — Официант, счёт!
+          </div>
+        </details>
+        <button id="fr-btn-longread" class="btn btn-red" onclick="switchTab('quiz')">🚀 Проверить знания в тесте HSK</button>
       </div>
     </section>
 
@@ -204,17 +240,17 @@
     <section id="tab-offer" class="tab-content">
       <div class="card">
         <span id="of-badge" class="badge badge-gold">СПЕЦПРЕДЛОЖЕНИЕ</span>
-        <h2 id="of-title" style="margin-top:6px;margin-bottom:4px;">Полный курс китайского языка</h2>
-        <p id="of-sub" style="color:var(--text-muted);font-size:0.88rem;">С куратором, проверкой домашних заданий и закрытым VIP-каналом.</p>
+        <h2 id="of-title" style="margin-top:6px;margin-bottom:4px;">Полный 9-недельный курс</h2>
+        <p id="of-sub" style="color:var(--text-muted);font-size:0.88rem;">Полный HSK 1 + старт HSK 2: 180+ активных слов, прописи, аудио и закрытый VIP-канал.</p>
         <div style="display:flex;align-items:baseline;gap:8px;margin:14px 0;">
           <span style="font-size:1.1rem;color:var(--text-muted);text-decoration:line-through;">799 ₽</span>
           <span style="font-size:2rem;font-weight:900;color:var(--accent-gold);">299 ₽</span>
         </div>
         <ul style="color:var(--text-muted);font-size:0.88rem;padding-left:18px;margin-bottom:16px;line-height:1.6;">
-          <li id="of-b1">30+ видеоуроков с носителями языка</li>
-          <li id="of-b2">Разборы тонов и фонетических нюансов</li>
-          <li id="of-b3">Интерактивные прописи иероглифов HSK 1–3</li>
-          <li id="of-b4">Бессрочный доступ в закрытый VIP-канал</li>
+          <li id="of-b1">Вводное руководство: полная таблица Pinyin, тоны и ключи</li>
+          <li id="of-b2">9 рабочих тетрадей PDF с прописями 田字格 и текстами без пиньиня</li>
+          <li id="of-b3">18 студийных двухголосых аудиоуроков (диалоги и словари)</li>
+          <li id="of-b4">Бессрочный доступ в закрытый VIP-канал и поддержка куратора</li>
         </ul>
         <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px;">
           <button id="of-btn-stars" class="btn btn-gold" onclick="payCourse('stars')">⭐️ Оплатить Telegram Stars (175 ⭐️)</button>
@@ -259,82 +295,82 @@
       },
       {
         lvl: "HSK 1",
-        q_ru: "Какое универсальное счетное слово используется со словом «человек» (人)?",
-        q_en: "What universal measure word is used with «person» (人)?",
+        q_ru: "Как в живой речи звучит приветствие «你好» (nǐ hǎo, два 3-х тона подряд)?",
+        q_en: "How is the greeting «你好» (nǐ hǎo, two 3rd tones in a row) pronounced in natural speech?",
         opts: [
-          { t_ru: "只 (zhī)", t_en: "只 (zhī)", ok: false },
-          { t_ru: "本 (běn)", t_en: "本 (běn)", ok: false },
-          { t_ru: "个 (gè)", t_en: "个 (gè)", ok: true },
-          { t_ru: "张 (zhāng)", t_en: "张 (zhāng)", ok: false }
+          { t_ru: "nǐ hǎo (оба слога произносятся 3-м тоном)", t_en: "nǐ hǎo (both syllables keep 3rd tone)", ok: false },
+          { t_ru: "ní hǎo (первый слог переходит во 2-й тон)", t_en: "ní hǎo (first syllable shifts to 2nd tone)", ok: true },
+          { t_ru: "nǐ hào (второй слог переходит в 4-й тон)", t_en: "nǐ hào (second syllable shifts to 4th tone)", ok: false },
+          { t_ru: "nī hao (первый тон + нейтральный)", t_en: "nī hao (1st tone + neutral)", ok: false }
         ],
-        hint_ru: "💡 Для животных — 只, для книг — 本, а самое частое универсальное счетное слово для людей и предметов — ...?",
-        hint_en: "💡 Animals use 只, books use 本, but the universal measure word for people and objects is...?",
-        exp_ru: "Правильно: 一个人 (yī gè rén) — один человек. 个 — самое частое счетное слово.",
-        exp_en: "Correct: 一个人 (yī gè rén) — one person. 个 is the most common measure word.",
+        hint_ru: "💡 Вспомните правило сандхи 3-го тона: когда два 3-х тона стоят рядом (3 + 3), первый меняется на восходящий.",
+        hint_en: "💡 Remember 3rd-tone sandhi: when two 3rd tones appear together (3 + 3), the first changes to a rising tone.",
+        exp_ru: "Правильно: По правилу сандхи при встрече двух 3-х тонов (nǐ + hǎo) первый переходит во 2-й: [ní hǎo].",
+        exp_en: "Correct: By the 3rd-tone sandhi rule, when two 3rd tones meet (nǐ + hǎo), the first becomes 2nd tone: [ní hǎo].",
         cat: "hsk1"
       },
       {
-        lvl: "HSK 2",
-        q_ru: "Как правильно сказать: «Я вчера не ходил в магазин»?",
-        q_en: "How to correctly say: «I didn't go to the shop yesterday»?",
+        lvl: "HSK 1–2",
+        q_ru: "Вставьте правильное счётное слово: «我想买一___书» (Я хочу купить одну книгу).",
+        q_en: "Choose the correct measure word: «我想买一___书» (I want to buy a book).",
         opts: [
-          { t_ru: "我昨天不去商店 (Wǒ zuótiān bù qù...)", t_en: "我昨天不去商店 (Wǒ zuótiān bù qù...)", ok: false },
-          { t_ru: "我昨天没有去商店 (Wǒ zuótiān méiyǒu qù...)", t_en: "我昨天没有去商店 (Wǒ zuótiān méiyǒu qù...)", ok: true },
-          { t_ru: "我昨天不有去商店 (Wǒ zuótiān bù yǒu...)", t_en: "我昨天不有去商店 (Wǒ zuótiān bù yǒu...)", ok: false },
-          { t_ru: "我昨天去了不商店 (Wǒ zuótiān qù le bù...)", t_en: "我昨天去了不商店 (Wǒ zuótiān qù le bù...)", ok: false }
+          { t_ru: "张 (zhāng)", t_en: "张 (zhāng)", ok: false },
+          { t_ru: "只 (zhī)", t_en: "只 (zhī)", ok: false },
+          { t_ru: "条 (tiáo)", t_en: "条 (tiáo)", ok: false },
+          { t_ru: "本 (běn)", t_en: "本 (běn)", ok: true }
         ],
-        hint_ru: "💡 Главное правило отрицания: частица «不» (bù) отрицает настоящее и будущее, а для прошлых событий — «没» / «没有».",
-        hint_en: "💡 Core rule: use «不» (bù) for present/future, and «没» / «没有» for completed past actions.",
-        exp_ru: "Правильно: Для отрицания действий в прошлом используется 没 / 没有 (méi / méiyǒu), а 不 (bù) — для настоящего и будущего.",
-        exp_en: "Correct: Use 没 / 没有 (méi / méiyǒu) for past actions, not 不 (bù).",
+        hint_ru: "💡 Для плоских листов — 张, для животных — 只, а для книг и тетрадей с переплётом используется...?",
+        hint_en: "💡 Flat sheets use 张, animals use 只, but bound items like books use...?",
+        exp_ru: "Правильно: Для книг, журналов и тетрадей используется счётное слово 本 (běn): 一本书 (одна книга).",
+        exp_en: "Correct: For bound items like books and notebooks, the measure word is 本 (běn): 一本书.",
         cat: "hsk2"
       },
       {
         lvl: "HSK 2",
-        q_ru: "Какой союз парный к «虽然...» (suīrán — хотя)?",
-        q_en: "Which conjunction pairs with «虽然...» (suīrán — although)?",
+        q_ru: "Выберите грамматически верный порядок слов: «Завтра в 8 утра я иду в школу».",
+        q_en: "Choose the correct word order: «Tomorrow at 8 AM I go to school».",
         opts: [
-          { t_ru: "所以 (suǒyǐ — поэтому)", t_en: "所以 (suǒyǐ — therefore)", ok: false },
-          { t_ru: "但是 (dànshì — однако, но)", t_en: "但是 (dànshì — but)", ok: true },
-          { t_ru: "因为 (yīnwèi — потому что)", t_en: "因为 (yīnwèi — because)", ok: false },
-          { t_ru: "而且 (érqiě — к тому же)", t_en: "而且 (érqiě — moreover)", ok: false }
+          { t_ru: "我去学校明天早上八点", t_en: "我去学校明天早上八点", ok: false },
+          { t_ru: "我明天早上八点去学校", t_en: "我明天早上八点去学校", ok: true },
+          { t_ru: "明天八点我学校去早上", t_en: "明天八点我学校去早上", ok: false },
+          { t_ru: "去学校八点明天我", t_en: "去学校八点明天我", ok: false }
         ],
-        hint_ru: "💡 Логика связи: «Хотя погода плохая, НО мы пошли гулять». Ищите союз со значением «но / однако».",
-        hint_en: "💡 Semantic pair: «Although it was raining, BUT we went out». Look for the word meaning 'but / however'.",
-        exp_ru: "Правильно: Классическая связка HSK 2: 虽然...但是... (хотя..., но...).",
-        exp_en: "Correct: The classic HSK 2 pair is 虽然...但是... (although..., but...).",
+        hint_ru: "💡 Главный закон китайского синтаксиса: обстоятельства времени ВСЕГДА идут ПЕРЕД действием (глаголом), а не после него!",
+        hint_en: "💡 Core Mandarin rule: time expressions must always appear BEFORE the main verb, never at the end!",
+        exp_ru: "Правильно: Время (明天早上八点) в китайском предложении всегда ставится ПЕРЕД сказуемым (去学校).",
+        exp_en: "Correct: In Mandarin, time expressions (明天早上八点) must appear BEFORE the main verb (去学校).",
         cat: "hsk2"
       },
       {
-        lvl: "HSK 3",
-        q_ru: "Как переводится результативная глагольная связка «听懂» (tīng dǒng)?",
-        q_en: "How is the resultative verb compound «听懂» (tīng dǒng) translated?",
+        lvl: "HSK 2",
+        q_ru: "Вставьте парные союзы: «___ сегодня идёт дождь, ___ я всё равно пойду гулять».",
+        q_en: "Choose the conjunction pair: «Although it rains today, I will still go out».",
         opts: [
-          { t_ru: "Слушать музыку", t_en: "Listen to music", ok: false },
-          { t_ru: "Понять на слух (услышать и понять)", t_en: "Understand by hearing", ok: true },
-          { t_ru: "Громко говорить", t_en: "Speak loudly", ok: false },
-          { t_ru: "Забыть слово", t_en: "Forget a word", ok: false }
+          { t_ru: "因为... 所以... (Yīnwèi... suǒyǐ...)", t_en: "因为... 所以... (Yīnwèi... suǒyǐ...)", ok: false },
+          { t_ru: "如果... 就... (Rúguǒ... jiù...)", t_en: "如果... 就... (Rúguǒ... jiù...)", ok: false },
+          { t_ru: "虽然... 但是... (Suīrán... dànshì...)", t_en: "虽然... 但是... (Suīrán... dànshì...)", ok: true },
+          { t_ru: "不但... 而且... (Búdàn... érqiě...)", t_en: "不但... 而且... (Búdàn... érqiě...)", ok: false }
         ],
-        hint_ru: "💡 Разберите корень и результат: глагол «听» (слушать) + результат действия «懂» (понимать, уяснить).",
-        hint_en: "💡 Break down root + complement: «听» (listen) + result «懂» (understand/comprehend).",
-        exp_ru: "Правильно: 听 (слушать) + 懂 (понимать) = понять на слух.",
-        exp_en: "Correct: 听 (listen) + 懂 (understand) = comprehend by ear.",
+        hint_ru: "💡 Это связка уступки: «Хотя... но...». Первое слово начинается на «Sui...», а второе — на «Dan...».",
+        hint_en: "💡 Concessive pattern: «Although... but...». Starts with «Sui...» and pairs with «Dan...».",
+        exp_ru: "Правильно: Уступительная связка HSK 2 выражается парой 虽然... 但是... (хотя..., но...).",
+        exp_en: "Correct: The concessive pattern «Although... but...» is expressed by 虽然... 但是....",
         cat: "hsk3"
       },
       {
-        lvl: "HSK 3",
-        q_ru: "Для чего в китайском языке используется грамматическая конструкция с предлогом «把» (bǎ)?",
-        q_en: "What is the grammatical construction with preposition «把» (bǎ) used for?",
+        lvl: "HSK 2",
+        q_ru: "Как правильно сказать: «В Пекине холоднее, чем здесь» (сравнение с 比 bǐ)?",
+        q_en: "How do you correctly say: «Beijing is colder than here» (comparison with 比 bǐ)?",
         opts: [
-          { t_ru: "Для сравнения предметов", t_en: "For comparisons", ok: false },
-          { t_ru: "Для переноса/воздействия на объект с изменением его состояния", t_en: "For disposal / moving an object and changing its state", ok: true },
-          { t_ru: "Для прошедшего длительного времени", t_en: "For continuous past tense", ok: false },
-          { t_ru: "Для вежливого отказа", t_en: "For polite refusals", ok: false }
+          { t_ru: "北京比这儿很冷 (Běijīng bǐ zhèr hěn lěng)", t_en: "北京比这儿很冷 (Běijīng bǐ zhèr hěn lěng)", ok: false },
+          { t_ru: "北京比这儿冷 (Běijīng bǐ zhèr lěng)", t_en: "北京比这儿冷 (Běijīng bǐ zhèr lěng)", ok: true },
+          { t_ru: "这儿比北京冷 (Zhèr bǐ Běijīng lěng)", t_en: "这儿比北京冷 (Zhèr bǐ Běijīng lěng)", ok: false },
+          { t_ru: "北京冷比这儿 (Běijīng lěng bǐ zhèr)", t_en: "北京冷比这儿 (Běijīng lěng bǐ zhèr)", ok: false }
         ],
-        hint_ru: "💡 Предлог «把» выносит дополнение перед глаголом, чтобы подчеркнуть активное действие над предметом (взять, положить, изменить).",
-        hint_en: "💡 Preposition «把» brings the object before the verb to highlight active disposal or change of state.",
-        exp_ru: "Правильно: Конструкция 把 ставит объект перед глаголом, показывая результат воздействия (например: 把书放在桌子上).",
-        exp_en: "Correct: The 把 sentence places the object before the verb to show disposal or change.",
+        hint_ru: "💡 Формула сравнения: А + 比 + Б + Прилагательное. Важно: в конструкции с 比 слово 很 (очень) НЕ ставится!",
+        hint_en: "💡 Formula: A + 比 + B + Adjective. Remember: do NOT put 很 (very) directly before the adjective!",
+        exp_ru: "Правильно: Конструкция сравнения HSK 2: А + 比 + Б + прил. (北京比这儿冷). Наречие 很 здесь опускается.",
+        exp_en: "Correct: In HSK 2 comparison A + 比 + B + Adj (北京比这儿冷), 很 is omitted.",
         cat: "hsk3"
       }
     ];
@@ -352,8 +388,8 @@
         heroSub: "Академия «Хань Линь»: интерактивный курс с куратором, фонетикой и закрытым чатом.",
         secInteractive: "Интерактивные разделы",
         bQuiz: "Тест уровня",
-        tQuizTitle: "Пройти тест HSK 1–3",
-        tQuizDesc: "6 вопросов на тоны, грамматику и иероглифику",
+        tQuizTitle: "Пройти тест HSK 1–2",
+        tQuizDesc: "6 вопросов на тоны, грамматику и конструкции",
         bTones: "Тренажер",
         tTonesTitle: "4 тона китайского языка",
         tTonesDesc: "Интерактивное воспроизведение высоты звука (Pinyin)",
@@ -373,39 +409,49 @@
         t3Sub: "Нисходяще-восходящий 214",
         t4Name: "4-й тон: mà (ˋ)",
         t4Sub: "Резкий падающий 51",
+        halfToneTip: "<b>⚡ Правило полутретьего тона (半三声 [21]):</b> в живой речи перед 1-м, 2-м, 4-м или лёгким тоном 3-й тон только опускается вниз [21] и <b>не</b> поднимается наверх (<i>hěn hǎo</i>, <i>lǎoshī</i>). А когда два 3-х тона стоят подряд, первый переходит во 2-й: <i>nǐ hǎo → [ní hǎo]</i>!",
+        earTitle: "🎯 Тренажёр на слух: угадай тон",
+        earStreakLbl: "Серия:",
+        earSub: "Нажмите кнопку, прослушайте слог «ma» из студийного аудио и выберите правильный тон.",
+        earPlayBtn: "🔊 Сыграть случайный тон",
+        earPlayAgainBtn: "🔁 Повторить и сыграть новый",
+        earRightPrefix: "✅ Верно! Это",
+        earWrongPrefix: "❌ Неверно, прозвучал",
+        earNeedPlay: "Сначала нажмите «Сыграть случайный тон» 🔊",
+        earTones: { 1: "1-й тон (mā 妈 — мама)", 2: "2-й тон (má 麻 — конопля)", 3: "3-й тон (mǎ 马 — лошадь)", 4: "4-й тон (mà 骂 — ругать)" },
         btnGetHint: "💡 Взять подсказку",
         btnHideHint: "🙈 Скрыть подсказку",
         qNext: "Следующий вопрос ➡️",
         resHead: "Тест HSK завершен!",
         resMatrixTitle: "Матрица компетенций:",
         lblMTones: "🎵 Фонетика и 4 тона (HSK 1):",
-        lblMGram: "🧩 Грамматика (HSK 2):",
-        lblMHsk3: "🐉 Иероглифы и структуры (HSK 3):",
+        lblMGram: "🧩 Счёт и порядок слов (HSK 1–2):",
+        lblMHsk3: "🐉 Союзы и сравнения (HSK 2):",
         resBtnOffer: "🎯 Получить курс под мой уровень",
         resBtnSync: "📤 Сохранить в боте и забрать скидку",
         levels: {
           hsk1: "HSK 1 (Начальный)",
           hsk2: "HSK 2 (Базовый разговорный)",
-          hsk3: "HSK 3 (Средний разговорный)"
+          hsk3: "HSK 2+ (Уверенная база)"
         },
         qNumPrefix: "ВОПРОС",
         qNumOf: "ИЗ",
         frTitle: "🎁 Бесплатный вводный курс",
-        frSub: "Освойте систему Pinyin, 10 базовых ключей и главные фразы.",
-        frL1Title: "Урок 1: Система Pinyin и 4 тона",
-        frL1Desc: "Различие звуков b/p, d/t, g/k и тональные модуляции",
-        frL2Title: "Урок 2: 10 главных ключей (Радикалов)",
-        frL2Desc: "人 (человек), 口 (рот), 日 (солнце), 月 (луна), 木 (дерево)",
-        frL3Title: "Урок 3: Диалоги в ресторане и такси",
-        frL3Desc: "你好 (Nǐ hǎo), этот сколько стоит?, 买单 (Счет!)",
-        frBtnLongread: "📖 Читать полный вводный лонгрид",
+        frSub: "Нажмите на любой урок ниже, чтобы раскрыть теорию и примеры:",
+        frL1Title: "Урок 1: Система Pinyin, 4 тона и ловушки чтения",
+        frL1Desc: "• <b>Придыхание (b/p, d/t, g/k):</b> на p, t, k ладонь перед губами ощущает сильный толчок воздуха.<br>• <b>Скрытая ü:</b> после j, q, x, y точки не пишутся, но звук всегда огублённый (<i>qù</i>, <i>xué</i>).<br>• <b>Полутретий тон [21]:</b> 3-й тон в начале слова только падает вниз без подъёма (<i>lǎoshī</i>).",
+        frL2Title: "Урок 2: 10 главных ключей (радикалов)",
+        frL2Desc: "<b>亻</b> человек (你, 他) • <b>口</b> рот/еда (吃, 喝, 吗) • <b>女</b> женщина (好, 妈, 姐) • <b>日</b> солнце (是, 明) • <b>月</b> луна (月, 期) • <b>氵</b> вода (没, 汉) • <b>木</b> дерево (茶, 杯, 本) • <b>宀</b> крыша (家, 字) • <b>讠</b> речь (谢, 请, 说) • <b>辶</b> путь (这, 远, 过).",
+        frL3Title: "Урок 3: Выживание в ресторане и такси",
+        frL3Desc: "• <b>你好! (Nǐ hǎo!)</b> — Привет! / <b>您好! (Nín hǎo!)</b> — Здравствуйте!<br>• <b>我要一杯热茶。(Wǒ yào yì bēi rè chá.)</b> — Мне чашку горячего чая.<br>• <b>这个多少钱? (Zhège duōshao qián?)</b> — Сколько это стоит?<br>• <b>服务员，买单! (Fúwùyuán, mǎidān!)</b> — Официант, счёт!",
+        frBtnLongread: "🚀 Проверить знания в тесте HSK",
         ofBadge: "СПЕЦПРЕДЛОЖЕНИЕ",
-        ofTitle: "Полный курс китайского языка",
-        ofSub: "С куратором, проверкой домашних заданий и закрытым VIP-каналом.",
-        ofB1: "30+ видеоуроков с носителями языка",
-        ofB2: "Разборы тонов и фонетических нюансов",
-        ofB3: "Интерактивные прописи иероглифов HSK 1–3",
-        ofB4: "Бессрочный доступ в закрытый VIP-канал",
+        ofTitle: "Полный 9-недельный курс",
+        ofSub: "Полный HSK 1 + старт HSK 2: 180+ активных слов, прописи, аудио и закрытый VIP-канал.",
+        ofB1: "Вводное руководство: полная таблица Pinyin, тоны и ключи",
+        ofB2: "9 рабочих тетрадей PDF с прописями 田字格 и текстами без пиньиня",
+        ofB3: "18 студийных двухголосых аудиоуроков (диалоги и словари)",
+        ofB4: "Бессрочный доступ в закрытый VIP-канал и поддержка куратора",
         ofBtnStars: "⭐️ Оплатить Telegram Stars (175 ⭐️)",
         ofBtnPay: "💳 Оплатить картой / СБП (299 ₽)",
         payPopupTitle: "Оплата курса (299 ₽)",
@@ -421,12 +467,12 @@
         navQuiz: "Test",
         navFree: "Lessons",
         navOffer: "Course",
-        heroTitle: "Mandarin: Zero to HSK 3 | Hànlín (翰林)",
+        heroTitle: "Mandarin: Zero to HSK 2 | Hànlín (翰林)",
         heroSub: "Hànlín Academy: practical course with tutor feedback, tone drills & VIP chat.",
         secInteractive: "Interactive Sections",
         bQuiz: "Level Test",
-        tQuizTitle: "Take HSK 1–3 Test",
-        tQuizDesc: "6 questions on tones, grammar & characters",
+        tQuizTitle: "Take HSK 1–2 Test",
+        tQuizDesc: "6 questions on tones, grammar & sentence patterns",
         bTones: "Trainer",
         tTonesTitle: "4 Mandarin Chinese Tones",
         tTonesDesc: "Interactive pitch synthesizer (Pinyin)",
@@ -446,39 +492,49 @@
         t3Sub: "Dipping 214",
         t4Name: "4th tone: mà (ˋ)",
         t4Sub: "Sharp falling 51",
+        halfToneTip: "<b>⚡ Half-Third Tone Rule (半三声 [21]):</b> before 1st, 2nd, 4th, or neutral tones, the 3rd tone only dips low [21] and does <b>not</b> rise (<i>hěn hǎo</i>, <i>lǎoshī</i>). When two 3rd tones meet, the first shifts to 2nd: <i>nǐ hǎo → [ní hǎo]</i>!",
+        earTitle: "🎯 Ear Trainer: Guess the Tone",
+        earStreakLbl: "Streak:",
+        earSub: "Tap the button to hear a studio recording of «ma» and pick the matching tone.",
+        earPlayBtn: "🔊 Play Random Tone",
+        earPlayAgainBtn: "🔁 Play Next Random Tone",
+        earRightPrefix: "✅ Spot on! That was",
+        earWrongPrefix: "❌ Not quite — it was",
+        earNeedPlay: "Tap «Play Random Tone» first 🔊",
+        earTones: { 1: "1st tone (mā 妈 — mother)", 2: "2nd tone (má 麻 — hemp)", 3: "3rd tone (mǎ 马 — horse)", 4: "4th tone (mà 骂 — scold)" },
         btnGetHint: "💡 Get Hint",
         btnHideHint: "🙈 Hide Hint",
         qNext: "Next Question ➡️",
         resHead: "HSK Test Completed!",
         resMatrixTitle: "Competency Matrix:",
         lblMTones: "🎵 Phonetics & 4 Tones (HSK 1):",
-        lblMGram: "🧩 Grammar (HSK 2):",
-        lblMHsk3: "🐉 Characters & Structures (HSK 3):",
+        lblMGram: "🧩 Measure Words & Word Order (HSK 1–2):",
+        lblMHsk3: "🐉 Conjunctions & Comparisons (HSK 2):",
         resBtnOffer: "🎯 Get Course for My Level",
         resBtnSync: "📤 Save in Bot & Claim 60% Discount",
         levels: {
           hsk1: "HSK 1 (Beginner)",
           hsk2: "HSK 2 (Elementary)",
-          hsk3: "HSK 3 (Intermediate)"
+          hsk3: "HSK 2+ (Solid Foundation)"
         },
         qNumPrefix: "QUESTION",
         qNumOf: "OF",
         frTitle: "🎁 Free Starter Course",
-        frSub: "Master Pinyin, 10 essential radicals and key expressions.",
-        frL1Title: "Lesson 1: Pinyin System & 4 Tones",
-        frL1Desc: "Sound contrasts b/p, d/t, g/k and tonal variations",
+        frSub: "Tap any lesson below to expand theory and practical examples:",
+        frL1Title: "Lesson 1: Pinyin System, 4 Tones & Reading Traps",
+        frL1Desc: "• <b>Aspiration (b/p, d/t, g/k):</b> hold your palm in front of your mouth — p, t, k produce a strong puff of air.<br>• <b>Hidden ü:</b> after j, q, x, y dots are omitted, but the vowel is always rounded ü (<i>qù</i>, <i>xué</i>).<br>• <b>Half-3rd Tone [21]:</b> before other tones, 3rd tone stays low without rising (<i>lǎoshī</i>).",
         frL2Title: "Lesson 2: 10 Essential Radicals",
-        frL2Desc: "人 (person), 口 (mouth), 日 (sun), 月 (moon), 木 (tree)",
-        frL3Title: "Lesson 3: Restaurant & Taxi Dialogues",
-        frL3Desc: "你好 (Nǐ hǎo), 这个多少钱? (How much?), 买单 (Check!)",
-        frBtnLongread: "📖 Read Full Starter Longread",
+        frL2Desc: "<b>亻</b> person (你, 他) • <b>口</b> mouth/food (吃, 喝, 吗) • <b>女</b> woman (好, 妈, 姐) • <b>日</b> sun (是, 明) • <b>月</b> moon (月, 期) • <b>氵</b> water (没, 汉) • <b>木</b> wood (茶, 杯, 本) • <b>宀</b> roof (家, 字) • <b>讠</b> speech (谢, 请, 说) • <b>辶</b> walk (这, 远, 过).",
+        frL3Title: "Lesson 3: Restaurant & Taxi Survival",
+        frL3Desc: "• <b>你好! (Nǐ hǎo!)</b> — Hello! / <b>您好! (Nín hǎo!)</b> — Polite Hello!<br>• <b>我要一杯热茶。(Wǒ yào yì bēi rè chá.)</b> — A cup of hot tea, please.<br>• <b>这个多少钱? (Zhège duōshao qián?)</b> — How much is this?<br>• <b>服务员，买单! (Fúwùyuán, mǎidān!)</b> — Waiter, check please!",
+        frBtnLongread: "🚀 Test Your Skills in HSK Quiz",
         ofBadge: "SPECIAL OFFER",
-        ofTitle: "Complete Chinese Language Course",
-        ofSub: "With tutor feedback, homework reviews & VIP access.",
-        ofB1: "30+ video lessons with native speakers",
-        ofB2: "Tone nuances and pronunciation coaching",
-        ofB3: "Interactive HSK 1–3 character workbooks",
-        ofB4: "Lifetime access to private VIP channel",
+        ofTitle: "Complete 9-Week Course",
+        ofSub: "Full HSK 1 + HSK 2 foundation: 180+ active words, handwriting grids, audio & VIP channel.",
+        ofB1: "Introductory Handbook: full Pinyin chart, tones & radicals",
+        ofB2: "9 PDF Workbooks with 田字格 grids & Pinyin-free reading",
+        ofB3: "18 studio two-voice audio lessons (dialogues & vocabulary)",
+        ofB4: "Lifetime access to private VIP channel & tutor support",
         ofBtnStars: "⭐️ Pay with Telegram Stars (175 ⭐️)",
         ofBtnPay: "💳 Pay with Card / SBP (299 ₽)",
         payPopupTitle: "Course Checkout (299 ₽)",
@@ -540,6 +596,11 @@
       setEl("t3-sub", s.t3Sub);
       setEl("t4-name", s.t4Name);
       setEl("t4-sub", s.t4Sub);
+      setEl("half-tone-tip", s.halfToneTip, true);
+      setEl("ear-title", s.earTitle);
+      setEl("ear-streak-lbl", s.earStreakLbl);
+      setEl("ear-sub", s.earSub);
+      setEl("ear-play-btn", earTarget ? s.earPlayAgainBtn : s.earPlayBtn);
 
       // Quiz
       setEl("q-next", s.qNext);
@@ -558,11 +619,11 @@
       setEl("fr-title", s.frTitle);
       setEl("fr-sub", s.frSub);
       setEl("fr-l1-title", s.frL1Title);
-      setEl("fr-l1-desc", s.frL1Desc);
+      setEl("fr-l1-desc", s.frL1Desc, true);
       setEl("fr-l2-title", s.frL2Title);
-      setEl("fr-l2-desc", s.frL2Desc);
+      setEl("fr-l2-desc", s.frL2Desc, true);
       setEl("fr-l3-title", s.frL3Title);
-      setEl("fr-l3-desc", s.frL3Desc);
+      setEl("fr-l3-desc", s.frL3Desc, true);
       setEl("fr-btn-longread", s.frBtnLongread);
 
       // Offer
@@ -602,9 +663,31 @@
       if (tg?.HapticFeedback) tg.HapticFeedback.selectionChanged();
     }
 
-    // Web Audio Synthesizer for 4 Tones
+    // Native Studio MP3 Playback + Mandarin Voice + Web Audio Contour Fallback for 4 Tones
     let audioCtx = null;
-    function playTone(tone) {
+    let currentToneAudio = null;
+
+    function playToneFallback(tone) {
+      const toneChars = { 1: "妈", 2: "麻", 3: "马", 4: "骂" };
+      let spokeVoice = false;
+      try {
+        if ("speechSynthesis" in window) {
+          const voices = window.speechSynthesis.getVoices() || [];
+          const zhVoice = voices.find(v => (v.lang || "").toLowerCase().startsWith("zh"));
+          if (zhVoice && toneChars[tone]) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(toneChars[tone]);
+            u.voice = zhVoice;
+            u.lang = "zh-CN";
+            u.rate = 0.78;
+            window.speechSynthesis.speak(u);
+            spokeVoice = true;
+          }
+        }
+      } catch (e) {}
+
+      if (spokeVoice) return;
+
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -614,18 +697,17 @@
         const now = audioCtx.currentTime;
         const dur = 0.65;
 
-        // Pitch contours for Mandarin tones (Base A = 220Hz / mid pitch)
-        if (tone === 1) { // High flat: 55
+        if (tone === 1) {
           osc.frequency.setValueAtTime(330, now);
           osc.frequency.setValueAtTime(330, now + dur);
-        } else if (tone === 2) { // Rising: 35
+        } else if (tone === 2) {
           osc.frequency.setValueAtTime(240, now);
           osc.frequency.exponentialRampToValueAtTime(330, now + dur);
-        } else if (tone === 3) { // Dipping: 214
+        } else if (tone === 3) {
           osc.frequency.setValueAtTime(220, now);
           osc.frequency.exponentialRampToValueAtTime(170, now + dur * 0.45);
           osc.frequency.exponentialRampToValueAtTime(290, now + dur);
-        } else if (tone === 4) { // Falling: 51
+        } else if (tone === 4) {
           osc.frequency.setValueAtTime(350, now);
           osc.frequency.exponentialRampToValueAtTime(180, now + dur);
         }
@@ -636,9 +718,91 @@
         gain.connect(audioCtx.destination);
         osc.start(now);
         osc.stop(now + dur);
-        if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
       } catch (e) {
         console.warn(e);
+      }
+    }
+
+    function playTone(tone) {
+      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+      try {
+        if (currentToneAudio) {
+          currentToneAudio.pause();
+          currentToneAudio.currentTime = 0;
+        }
+        const audio = new Audio(`audio/tone${tone}_ma.mp3`);
+        currentToneAudio = audio;
+        let fellBack = false;
+        const triggerFallback = () => {
+          if (!fellBack) {
+            fellBack = true;
+            playToneFallback(tone);
+          }
+        };
+        audio.addEventListener("error", triggerFallback, { once: true });
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(triggerFallback);
+        }
+        return;
+      } catch (e) {
+        playToneFallback(tone);
+      }
+    }
+
+    // Ear Trainer: Guess the Tone
+    let earTarget = null;
+    let earStreak = 0;
+    let earAnswered = false;
+
+    function startEarRound() {
+      earTarget = Math.floor(Math.random() * 4) + 1;
+      earAnswered = false;
+      const s = UI_I18N[lang] || UI_I18N.ru;
+      document.querySelectorAll("#ear-opts .ear-opt-btn").forEach(btn => {
+        btn.classList.remove("correct", "wrong");
+        btn.disabled = false;
+      });
+      const fb = document.getElementById("ear-feedback");
+      if (fb) {
+        fb.style.color = "var(--text-muted)";
+        fb.innerText = "";
+      }
+      const playBtn = document.getElementById("ear-play-btn");
+      if (playBtn) playBtn.innerText = s.earPlayAgainBtn;
+      playTone(earTarget);
+    }
+
+    function guessEarTone(chosen) {
+      const s = UI_I18N[lang] || UI_I18N.ru;
+      const fb = document.getElementById("ear-feedback");
+      if (!earTarget) {
+        if (fb) {
+          fb.style.color = "#fbbf24";
+          fb.innerText = s.earNeedPlay;
+        }
+        return;
+      }
+      if (earAnswered) return;
+      earAnswered = true;
+
+      const isOk = (chosen === earTarget);
+      earStreak = isOk ? (earStreak + 1) : 0;
+      const streakEl = document.getElementById("ear-streak");
+      if (streakEl) streakEl.innerText = String(earStreak);
+
+      document.querySelectorAll("#ear-opts .ear-opt-btn").forEach(btn => {
+        const t = Number(btn.dataset.tone);
+        if (t === earTarget) btn.classList.add("correct");
+        else if (t === chosen && !isOk) btn.classList.add("wrong");
+      });
+
+      if (fb) {
+        fb.style.color = isOk ? "#34d399" : "#f87171";
+        fb.innerText = `${isOk ? s.earRightPrefix : s.earWrongPrefix} ${s.earTones[earTarget]}`;
+      }
+      if (tg?.HapticFeedback) {
+        tg.HapticFeedback.notificationOccurred(isOk ? 'success' : 'warning');
       }
     }
 
@@ -753,7 +917,7 @@
     function sendQuizToBot() {
       const total = score.hsk1 + score.hsk2 + score.hsk3;
       let lvl = "HSK 1";
-      if (total >= 5) lvl = "HSK 3";
+      if (total >= 5) lvl = "HSK 2+";
       else if (total >= 3) lvl = "HSK 2";
 
       if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
